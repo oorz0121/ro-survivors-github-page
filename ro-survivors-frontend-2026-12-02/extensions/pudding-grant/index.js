@@ -72,10 +72,14 @@ export const puddingGrant = {
         panel.querySelector("#pudding-grant-status").textContent = text;
       };
 
+      let armed = false;
       panel.querySelector("#pudding-grant-go")
-        .addEventListener("click", () => {
-          if (!window.confirm(
-            "生成 100 件測試裝備並增加 1000 萬卡普拉點數？頁面會重新整理。")) {
+        .addEventListener("click", event => {
+          if (!armed) {
+            armed = true;
+            event.currentTarget.textContent = "確定生成？再點一次";
+            status("將生成 100 件裝備＋1000 萬卡普拉並重新整理");
+            setTimeout(() => { armed = false; }, 8000);
             return;
           }
           const account = readAccount();
