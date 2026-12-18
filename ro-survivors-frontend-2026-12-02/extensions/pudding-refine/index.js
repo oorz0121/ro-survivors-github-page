@@ -171,7 +171,7 @@ export const puddingRefine = {
           ? " 注意：+5 以上失敗裝備會連卡片一起損毀，批次不會因此停下。"
           : "";
         const key = `${goal}:${uids.join(",")}`;
-        if (armedKey !== key || Date.now() - armedAt > 8000) {
+        if (armedKey !== key || Date.now() - armedAt > 15000) {
           armedKey = key;
           armedAt = Date.now();
           status(`再按一次開始，確認精煉 ${uids.length} 件到 +${goal}。${warning}`);
