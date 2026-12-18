@@ -6,7 +6,7 @@
 // local save in this browser; disable with ?nomod=pudding-grant.
 
 const ACCOUNT_KEY = "ro-survivors.account.v1";
-const ITEM_IDS = [1101, 1105, 1163, 2404];
+const ITEM_IDS = [1105, 1163, 2404];
 const GRANT_COUNT = 100;
 const GRANT_KAFRA = 10_000_000;
 
