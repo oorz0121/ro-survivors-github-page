@@ -94,7 +94,7 @@ function scaledScript(def, lapInfo) {
   const hp = def.scale * lapInfo.hpMult;
   const atk = def.scale * lapInfo.atkMult;
   const script = {
-    ...base,
+    ...base, chapter: 2, lap: lapInfo.lap, cardGrade: lapInfo.cardGrade,
     mobHp: (base.mobHp ?? .791) * hp,
     mobAtk: (base.mobAtk ?? .857) * atk,
     mobExp: (base.mobExp ?? 2.5) * (1 + (lapInfo.lap - 1) * .15),
@@ -127,6 +127,10 @@ for (const lapInfo of CHAPTER2_LAPS) {
       chapter: 2,
       lap: lapInfo.lap,
       cardGrade: lapInfo.cardGrade,
+      // First stage of lap 1: GS gate only (no MVP prerequisite), so a
+      // single-player save can enter chapter 2 without clearing biolab.
+      // Menu placement still chains after biolab via `after` in main.
+      ...(lapInfo.lap === 1 && def === STAGE_DEFS[0] ? { prereq: null } : {}),
     }));
   }
 }
@@ -139,3 +143,16 @@ export const CHAPTER2_CARD_MONSTERS = Object.freeze([...new Set(
     ...script.waves.flatMap(wave => wave.pool),
     ...script.bosses.map(boss => boss.id),
   ]))]);
+
+// Chinese display names for chapter 2 bosses (stage cards/detail use these
+// instead of the generic translation dictionary, which lacks some names).
+export const CHAPTER2_BOSS_NAMES = Object.freeze({
+  nightmare_lord: "夢魘領主", mighty_deviruchi: "強大小惡魔",
+  doppelganger: "死靈",
+  angry_clock: "憤怒古鐘魔", c_tower_manager: "鐘塔守護者",
+  timeholder: "時間支配者",
+  deviace: "迪維亞斯", strouf: "斯托羅夫", kraken: "海怪克拉肯",
+  skeleton_general: "骷髏將軍", abysmal_knight: "深淵騎士",
+  dark_lord: "黑暗之王",
+  vagabond_wolf: "流浪之狼", ghostring: "幽靈波利", baphomet: "巴風特",
+});
