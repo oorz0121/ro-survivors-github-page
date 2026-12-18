@@ -47,6 +47,8 @@ export const puddingRefine = {
       let multiMode = false;
       let running = false;
       let stopRequested = false;
+      let armedKey = "";
+      let armedAt = 0;
 
       const style = document.createElement("style");
       style.textContent =
@@ -166,10 +168,16 @@ export const puddingRefine = {
         if (running || !uids.length) return;
         const goal = target();
         const warning = goal > 4
-          ? `\n注意：+5 以上精煉失敗，裝備會連卡片一起損毀，批次不會因此停下。`
+          ? " 注意：+5 以上失敗裝備會連卡片一起損毀，批次不會因此停下。"
           : "";
-        if (!window.confirm(
-          `一鍵精煉 ${uids.length} 件裝備到 +${goal}？${warning}`)) return;
+        const key = `${goal}:${uids.join(",")}`;
+        if (armedKey !== key || Date.now() - armedAt > 8000) {
+          armedKey = key;
+          armedAt = Date.now();
+          status(`再按一次開始，確認精煉 ${uids.length} 件到 +${goal}。${warning}`);
+          return;
+        }
+        armedKey = "";
         running = true;
         stopRequested = false;
         const tally = { done: 0, broken: 0, missing: 0 };
