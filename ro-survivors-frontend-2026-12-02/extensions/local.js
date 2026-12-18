@@ -1,8 +1,9 @@
 // Register reviewed, same-site MODs here. See docs/extensions.md.
 import { p2p } from "./p2p/index.js";
 import { puddingHud } from "./pudding-hud/index.js";
+import { puddingAuto } from "./pudding-auto/index.js";
 
-const mods = [p2p, puddingHud];
+const mods = [p2p, puddingHud, puddingAuto];
 const query = new URLSearchParams(globalThis.location?.search);
 const disabled = new Set(query.getAll("nomod"));
 if (query.has("nop2p")) disabled.add("p2p");
