@@ -79,7 +79,7 @@ export const puddingGrant = {
           `<option value="${value}"${value === selected ? " selected" : ""}>${label}</option>`)
           .join("") + "</select>";
       const counts = [1, 3, 5, 10, 20, 50, 100].map(n => [n, `${n} 件`]);
-      const tiers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [n, `T${n}`]);
+      const tiers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [n, `T${n}`]).concat([[11, "T11（第五章）"]]);
       const qualities = [0, 1, 2, 3, 4, 5].map(n => [n, `品質${n}`]);
       const refines = Array.from({ length: 11 }, (_, n) => [n, `+${n}`]);
       const affixValues = [1, 2, 3, 5, 10, 20, 50, 99].map(n => [n, `+${n}`])
