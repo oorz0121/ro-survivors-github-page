@@ -136,3 +136,24 @@ export const CHAPTER3_BOSS_NAMES = Object.freeze({
   osiris: "歐西里斯", abysmal_knight: "深淵騎士",
   doppelganger: "死靈", baphomet: "巴風特",
 });
+
+// Stage-specific boss display names (see chapter 5 file for why): keyed by
+// stage key without the _lapN suffix; stage-select UI checks here first.
+export const CHAPTER3_STAGE_BOSS_NAMES = Object.freeze({
+  ch3_outer: Object.freeze({
+    ghostring: "神殿外圍幽影", deviling: "神殿外圍小惡魔",
+    dark_lord: "暗黑神殿外圍・黑暗之王",
+  }),
+  ch3_temple: Object.freeze({
+    deviling: "暗黑神殿祭司魔", ghostring: "暗黑神殿幽影",
+    osiris: "暗黑神殿・歐西里斯",
+  }),
+  ch3_demon: Object.freeze({
+    abysmal_knight: "魔神殿深淵騎士", doppelganger: "魔神殿死靈",
+    baphomet: "魔神殿・巴風特",
+  }),
+  ch3_morroc: Object.freeze({
+    doppelganger: "魔王城死靈", dark_lord: "魔王城黑暗之王",
+    baphomet: "夢羅克魔王城・巴風特",
+  }),
+});
