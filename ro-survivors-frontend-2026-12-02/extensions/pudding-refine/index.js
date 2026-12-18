@@ -10,34 +10,6 @@
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-const panelStyle = [
-  "position:fixed",
-  "right:1em",
-  "bottom:7.2em",
-  "z-index:9999",
-  "color:#fff7e6",
-  "background:rgba(43,30,18,.92)",
-  "border:1px solid rgba(255,205,120,.8)",
-  "border-radius:12px",
-  "padding:.6em .8em",
-  "font:600 13px/1.6 system-ui,sans-serif",
-  "text-shadow:0 1px 2px #000",
-  "display:none",
-  "flex-direction:column",
-  "gap:.35em",
-  "max-width:16em",
-].join(";");
-
-const btnStyle = [
-  "color:#fff7e6",
-  "background:rgba(120,72,30,.9)",
-  "border:1px solid rgba(255,205,120,.7)",
-  "border-radius:8px",
-  "padding:.25em .6em",
-  "font:700 13px/1.5 system-ui,sans-serif",
-  "cursor:pointer",
-].join(";");
-
 export const puddingRefine = {
   id: "pudding-refine",
   apiVersion: 1,
@@ -56,36 +28,55 @@ export const puddingRefine = {
         "outline-offset:-3px}";
       document.head.append(style);
 
-      const panel = document.createElement("div");
+      // Controls live inside the game's own smith window footer, in the
+      // blank space between the close and refine buttons, styled with the
+      // game's ro-btn classes. Progress + status get their own slim row
+      // just above the footer.
+      const panel = document.createElement("span");
       panel.id = "pudding-refine-panel";
-      panel.style.cssText = panelStyle;
+      panel.style.cssText =
+        "display:inline-flex;align-items:center;gap:.4em;flex-wrap:wrap";
       panel.innerHTML =
-        "<b>🍮 一鍵精煉</b>" +
-        '<label>目標 <select id="pudding-refine-target">' +
+        '<label>🍮 目標 <select id="pudding-refine-target">' +
         Array.from({ length: 10 }, (_, i) =>
           `<option value="${i + 1}"${i + 1 === 4 ? " selected" : ""}>+${i + 1}</option>`)
           .join("") +
         "</select></label>" +
-        '<button type="button" id="pudding-refine-single">精煉目前裝備</button>' +
-        '<button type="button" id="pudding-refine-multi">多選模式：OFF</button>' +
-        '<button type="button" id="pudding-refine-all">全選可精煉裝備</button>' +
-        '<button type="button" id="pudding-refine-batch">開始批次精煉（0 件）</button>' +
-        '<button type="button" id="pudding-refine-stop">停止</button>' +
-        '<div style="height:.7em;background:rgba(0,0,0,.55);border-radius:6px;' +
-        'overflow:hidden;display:none" id="pudding-refine-bar-wrap">' +
+        '<button type="button" class="ro-btn small" id="pudding-refine-single">一鍵精煉</button>' +
+        '<button type="button" class="ro-btn small" id="pudding-refine-multi">多選：OFF</button>' +
+        '<button type="button" class="ro-btn small" id="pudding-refine-all">全選</button>' +
+        '<button type="button" class="ro-btn small" id="pudding-refine-batch">批次精煉（0 件）</button>' +
+        '<button type="button" class="ro-btn small" id="pudding-refine-stop">停止</button>';
+      const statusRow = document.createElement("div");
+      statusRow.id = "pudding-refine-status-row";
+      statusRow.style.cssText =
+        "display:none;align-items:center;gap:.6em;padding:.2em 1em";
+      statusRow.innerHTML =
+        '<div style="flex:1;height:.7em;background:rgba(0,0,0,.25);' +
+        'border-radius:6px;overflow:hidden;display:none" ' +
+        'id="pudding-refine-bar-wrap">' +
         '<div id="pudding-refine-bar" style="height:100%;width:0%;' +
         'background:linear-gradient(90deg,#ffb347,#ff7b54);' +
         'transition:width .15s linear"></div></div>' +
         '<span id="pudding-refine-status"></span>';
-      for (const button of panel.querySelectorAll("button")) {
-        button.style.cssText = btnStyle;
+      const goButton = document.getElementById("smith-go");
+      const footer = goButton?.parentElement;
+      if (footer) {
+        const spacer = footer.querySelector(".spacer");
+        footer.insertBefore(panel, spacer ?? goButton);
+        footer.parentElement.insertBefore(statusRow, footer);
+      } else {
+        document.body.append(panel, statusRow);
       }
-      document.body.append(panel);
 
-      const $ = id => panel.querySelector(`#${id}`);
-      const status = text => { $("pudding-refine-status").textContent = text; };
+      const $ = id => document.getElementById(id);
+      const status = text => {
+        statusRow.style.display = text ? "flex" : "none";
+        $("pudding-refine-status").textContent = text;
+      };
       const progress = fraction => {
         const wrap = $("pudding-refine-bar-wrap");
+        statusRow.style.display = "flex";
         wrap.style.display = fraction === null ? "none" : "block";
         if (fraction !== null) {
           $("pudding-refine-bar").style.width =
@@ -119,9 +110,9 @@ export const puddingRefine = {
             selected.has(row.dataset.uid));
         }
         $("pudding-refine-batch").textContent =
-          `開始批次精煉（${selected.size} 件）`;
+          `批次精煉（${selected.size} 件）`;
         $("pudding-refine-multi").textContent =
-          `多選模式：${multiMode ? "ON（點裝備勾選）" : "OFF"}`;
+          `多選：${multiMode ? "ON" : "OFF"}`;
       };
 
       const onListClick = event => {
@@ -245,7 +236,6 @@ export const puddingRefine = {
       });
 
       const timer = setInterval(() => {
-        panel.style.display = smithOpen() ? "flex" : "none";
         if (smithOpen()) refreshMarks();
       }, 400);
       refreshMarks();
@@ -254,6 +244,7 @@ export const puddingRefine = {
         clearInterval(timer);
         document.removeEventListener("click", onListClick, true);
         panel.remove();
+        statusRow.remove();
         style.remove();
       };
     },
