@@ -177,3 +177,32 @@ export const CHAPTER4_BOSS_NAMES = Object.freeze({
   skeleton_general: "骷髏將軍", abysmal_knight: "深淵騎士",
   dark_lord: "黑暗之王", baphomet: "巴風特",
 });
+
+// Stage-specific boss display names (see chapter 5 file for why): keyed by
+// stage key without the _lapN suffix; stage-select UI checks here first.
+export const CHAPTER4_STAGE_BOSS_NAMES = Object.freeze({
+  ch4_dragon: Object.freeze({
+    deviace: "龍巢深海守衛", strouf: "龍巢斯托羅夫",
+    kraken: "龍之巢穴・深淵海怪",
+  }),
+  ch4_valhalla_yard: Object.freeze({
+    angeling: "庭院小天使", ghostring: "庭院幽光",
+    moonlight: "英靈神殿庭院・月夜貓",
+  }),
+  ch4_valhalla_hall: Object.freeze({
+    angeling: "神殿小天使", deviling: "神殿小惡魔",
+    eddga: "英靈神殿內部・虎王",
+  }),
+  ch4_nidhogg: Object.freeze({
+    skeleton_general: "龍巢骷髏將軍", abysmal_knight: "龍巢深淵騎士",
+    dark_lord: "尼德霍格之巢・黑暗之王",
+  }),
+  ch4_odin: Object.freeze({
+    ghostring: "奧丁神殿幽影", angeling: "奧丁神殿小天使",
+    baphomet: "奧丁神殿・巴風特",
+  }),
+  ch4_frost: Object.freeze({
+    deviace: "冰封之城深海守衛", angeling: "冰封之城小天使",
+    kraken: "冰封之城・海怪克拉肯",
+  }),
+});
