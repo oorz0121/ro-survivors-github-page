@@ -6,7 +6,7 @@
 // local save in this browser; disable with ?nomod=pudding-grant.
 
 const ACCOUNT_KEY = "ro-survivors.account.v1";
-const ITEM_IDS = [1101, 1105, 1163, 1234, 2301, 2404];
+const ITEM_IDS = [1101, 1105, 1163, 2404];
 const GRANT_COUNT = 100;
 const GRANT_KAFRA = 10_000_000;
 
@@ -79,7 +79,7 @@ export const puddingGrant = {
             armed = true;
             event.currentTarget.textContent = "確定生成？再點一次";
             status("將生成 100 件裝備＋1000 萬卡普拉並重新整理");
-            setTimeout(() => { armed = false; }, 8000);
+            setTimeout(() => { armed = false; }, 15000);
             return;
           }
           const account = readAccount();
