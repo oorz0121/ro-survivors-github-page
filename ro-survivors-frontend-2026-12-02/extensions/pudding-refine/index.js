@@ -71,6 +71,11 @@ export const puddingRefine = {
         '<button type="button" id="pudding-refine-all">全選可精煉裝備</button>' +
         '<button type="button" id="pudding-refine-batch">開始批次精煉（0 件）</button>' +
         '<button type="button" id="pudding-refine-stop">停止</button>' +
+        '<div style="height:.7em;background:rgba(0,0,0,.55);border-radius:6px;' +
+        'overflow:hidden;display:none" id="pudding-refine-bar-wrap">' +
+        '<div id="pudding-refine-bar" style="height:100%;width:0%;' +
+        'background:linear-gradient(90deg,#ffb347,#ff7b54);' +
+        'transition:width .15s linear"></div></div>' +
         '<span id="pudding-refine-status"></span>';
       for (const button of panel.querySelectorAll("button")) {
         button.style.cssText = btnStyle;
@@ -79,6 +84,14 @@ export const puddingRefine = {
 
       const $ = id => panel.querySelector(`#${id}`);
       const status = text => { $("pudding-refine-status").textContent = text; };
+      const progress = fraction => {
+        const wrap = $("pudding-refine-bar-wrap");
+        wrap.style.display = fraction === null ? "none" : "block";
+        if (fraction !== null) {
+          $("pudding-refine-bar").style.width =
+            `${Math.round(Math.min(1, Math.max(0, fraction)) * 100)}%`;
+        }
+      };
       const target = () => Number($("pudding-refine-target").value);
       const rows = () =>
         [...document.querySelectorAll("#smith-list .cand[data-uid]")];
@@ -123,23 +136,24 @@ export const puddingRefine = {
       };
       document.addEventListener("click", onListClick, true);
 
-      async function refineOne(uid, goal) {
+      async function refineOne(uid, goal, onLevel) {
         // Returns "done" | "broken" | "no-ore" | "stopped" | "missing".
-        let row = rowOf(uid);
+        // Local refining resolves synchronously, so attempts run back to
+        // back with only a frame yield for the progress bar and the stop
+        // button; the batch reads as one loading bar, then the result.
+        const row = rowOf(uid);
         if (!row) return "missing";
         row.click();
-        await sleep(200);
         let attempts = 0;
         while (!stopRequested && attempts < 40) {
           const level = currentRefine(uid);
+          onLevel?.(level);
           if (level >= goal) return "done";
           const go = document.getElementById("smith-go");
           if (!go) return "missing";
           if (go.disabled) return "no-ore";
           attempts += 1;
-          status(`精煉中：+${level} → +${goal}（第 ${attempts} 次）`);
           go.click();
-          await sleep(250);
           // The game asks once per risky attempt; the user already
           // confirmed the whole batch, so accept it here.
           const dialog = document.getElementById("npc-dialog");
@@ -147,19 +161,20 @@ export const puddingRefine = {
               && dialog.textContent.includes("%")) {
             dialog.querySelector("#npc-options button.primary")?.click();
           }
-          // Wait for the attempt to settle: level up, piece gone, or the
-          // refine button usable again with a failure note.
-          for (let waited = 0; waited < 30; waited += 1) {
-            await sleep(150);
-            row = rowOf(uid);
-            if (!row) return "broken";
-            if (currentRefine(uid) > level) break;
-            const detail = document.getElementById("smith-detail");
-            if (detail?.querySelector(".ref-result.fail")) return "broken";
-            if (waited > 4 && !document.getElementById("smith-go")?.disabled
-                && currentRefine(uid) === level) break;
-          }
           if (!rowOf(uid)) return "broken";
+          if (currentRefine(uid) === level
+              && document.getElementById("smith-go")?.disabled) {
+            // Online mode resolves asynchronously: wait for it to settle.
+            for (let waited = 0; waited < 40; waited += 1) {
+              await sleep(100);
+              if (!rowOf(uid)) return "broken";
+              if (currentRefine(uid) > level) break;
+              if (!document.getElementById("smith-go")?.disabled) break;
+            }
+            if (!rowOf(uid)) return "broken";
+            if (currentRefine(uid) === level) return "broken";
+          }
+          await sleep(0);
         }
         return stopRequested ? "stopped" : "done";
       }
@@ -182,10 +197,13 @@ export const puddingRefine = {
         stopRequested = false;
         const tally = { done: 0, broken: 0, missing: 0 };
         let halted = "";
+        progress(0);
         for (const [index, uid] of uids.entries()) {
           if (stopRequested) { halted = "已手動停止"; break; }
-          status(`批次 ${index + 1}/${uids.length}：精煉到 +${goal}`);
-          const result = await refineOne(uid, goal);
+          status(`精煉中 ${index + 1}/${uids.length} 件 → +${goal}`);
+          const result = await refineOne(uid, goal, level =>
+            progress((index + Math.min(level, goal) / goal) / uids.length));
+          progress((index + 1) / uids.length);
           if (result === "done") tally.done += 1;
           else if (result === "broken") tally.broken += 1;
           else if (result === "missing") tally.missing += 1;
@@ -195,6 +213,7 @@ export const puddingRefine = {
           refreshMarks();
         }
         running = false;
+        progress(halted ? null : 1);
         status(`完成：達成 +${goal} ${tally.done} 件、損毀 ${tally.broken} 件` +
           (tally.missing ? `、找不到 ${tally.missing} 件` : "") +
           (halted ? `（${halted}）` : ""));
